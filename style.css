@@ -132,8 +132,14 @@ button,.button{border-radius:100px}.quantity button{border-radius:50%}.secondary
 .shop-hero-copy {grid-column:1;grid-row:1}
 .shop-hero-photo figcaption {right:16px;bottom:16px;background:#fff3ea;color:#542841;padding:5px 10px}
 .shop-lead {color:#fff0ed;max-width:29ch}
+.shop-hero h1 {font-size:clamp(2.05rem,4.9vw,4.55rem)}
+.shop-hero .shop-lead {max-width:34ch}
 .shop-cta {background:#f9ddcb;color:#4f2540}
 .shop-find {border-color:#d6adb9;color:#fff4ee}
+.procurement-intro {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(18px,4vw,55px);margin-top:clamp(28px,5vw,64px);padding:clamp(20px,4vw,44px);border-radius:24px;background:#efe3ea}
+.procurement-intro h2 {margin:0;font:400 clamp(1.75rem,3.6vw,3rem)/1.1 Georgia,serif;letter-spacing:-.035em;color:var(--green);overflow-wrap:anywhere}
+.procurement-intro p {margin:0 0 .75em;max-width:58ch}
+.procurement-intro a {display:inline-flex;align-items:center;gap:.4em;min-height:48px;font-weight:700}
 .shop-collection,.shop-digest,.garden-guide {margin-block:clamp(36px,6vw,82px)}
 .shop-section-heading {align-items:center}
 .home-pick:nth-child(n) a {background:var(--surface)}
@@ -209,13 +215,14 @@ button,.button{border-radius:100px}.quantity button{border-radius:50%}.secondary
   #dock-count,.variety-count {background:var(--green);color:#fff8f3;padding:2px 6px;border-radius:10px;line-height:1}
   .home {padding-top:12px}
   .shop-hero {grid-template-columns:minmax(0,1fr);border-radius:20px}
-  .shop-hero-photo {grid-column:1;grid-row:1;min-height:0;aspect-ratio:1.58}
-  .shop-hero-copy {grid-column:1;grid-row:2;padding:20px}
+  .shop-hero-photo {grid-column:1;grid-row:2;min-height:0;aspect-ratio:1.8}
+  .shop-hero-copy {grid-column:1;grid-row:1;padding:20px}
   .shop-hero h1 {font-size:clamp(2rem,8.6vw,3.2rem);text-wrap:balance;overflow-wrap:anywhere}
   .shop-lead {margin:12px 0 16px}
   .shop-actions {display:flex;align-items:stretch;gap:8px}
   .shop-actions .button {flex:1 1 auto;min-height:48px;width:auto;padding:10px 14px}
   .shop-hero-photo figcaption {bottom:9px;right:9px}
+  .procurement-intro {grid-template-columns:minmax(0,1fr)}
   .store-shortcuts {margin-top:14px;grid-template-columns:minmax(0,1fr);border:0}
   .store-shortcuts a {padding:10px 6px;min-height:58px;border-bottom:1px solid var(--line);gap:2px}
   .store-shortcuts a+a {border-top:0}
