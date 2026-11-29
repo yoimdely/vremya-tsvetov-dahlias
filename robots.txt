@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yoimdely.github.io/vremya-tsvetov-dahlias/sitemap.xml
