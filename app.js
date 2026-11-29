@@ -248,7 +248,7 @@
     D.open(preparedText);reportGoal('telegram_click');$('delivery-status').textContent='Открыта ссылка Telegram. Проверьте текст в переписке и нажмите «Отправить». Если переход не сработал, скопируйте заказ и откройте чат менеджера.';
   });
   window.addEventListener('storage',e=>{if(e.key===savedKey){saved=readSaved(e.newValue);if(route==='catalog')renderCatalog();}if(e.key==='vc-cart-v1'){cart=C.restore(e.newValue,products);invalidate();updateCount();showRoute(route);announce('Корзина обновлена в другой вкладке. Проверьте её состав.');}});
-  $('home-picks').innerHTML=[8,223,731].map(row=>byRow.get(row)).filter(Boolean).map(p=>`<article class="home-pick"><a href="georginy.html?sort=${p.row}" data-route="catalog" data-pick="${p.row}" aria-label="Смотреть сорт ${escape(p.name)}">${image(p)}<div class="home-pick-copy"><h3>${escape(p.name)}</h3><p>${cost(p)} <span aria-hidden="true">→</span></p></div></a></article>`).join('');
+  $('home-picks').innerHTML=[8,335,902].map(row=>byRow.get(row)).filter(Boolean).map(p=>`<article class="home-pick"><a href="georginy.html?sort=${p.row}" data-route="catalog" data-pick="${p.row}" aria-label="Смотреть сорт ${escape(p.name)}">${image(p)}<div class="home-pick-copy"><h3>${escape(p.name)}</h3><p>${cost(p)} <span aria-hidden="true">→</span></p></div></a></article>`).join('');
   if(pathRoute()==='catalog')syncCatalogRoute();
   updateCount();showRoute(readRoute());
   if(location.hash==='#site-update'&&pathRoute()==='news')$('site-update').scrollIntoView();
