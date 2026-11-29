@@ -110,7 +110,8 @@ button,.button{border-radius:100px}.quantity button{border-radius:50%}.secondary
   color:#30232c; background:var(--canvas);
 }
 .header {background:var(--surface)}
-.brand,.brand svg {color:var(--green)}
+.brand {color:var(--green);font:600 1.48rem/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em}
+.brand-mark {display:block;flex:none;width:42px;height:42px}
 .primary {background:var(--green);color:#fff8f3;box-shadow:none}
 .secondary {border-color:#a58996;color:#55263e;background:var(--surface)}
 .shop-cta {background:#f9ddcb;color:#4f2540}
@@ -182,8 +183,8 @@ button,.button{border-radius:100px}.quantity button{border-radius:50%}.secondary
   html {scroll-padding-bottom:calc(var(--dock-height) + 24px)}
   body:has(.mobile-dock),.variety-body {padding-bottom:calc(var(--dock-height) + 12px)}
   .header .header-inner {min-height:62px;flex-wrap:nowrap;padding:6px 16px;gap:8px}
-  .header .brand {min-width:0;min-height:48px;font-size:1.12rem;line-height:1.12;overflow-wrap:anywhere}
-  .header .brand svg {width:32px;height:32px;flex:none}
+  .header .brand {min-width:0;min-height:48px;font-size:1.24rem;line-height:1.12;overflow-wrap:anywhere}
+  .header .brand-mark {width:36px;height:36px}
   .header .shop-nav {display:none}
   #cart-nav {padding:6px 12px;flex:none;max-width:56%;min-height:48px;overflow-wrap:anywhere}
   .mobile-dock {position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 9px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -2px 14px #30232c12}
@@ -263,24 +264,17 @@ button,.button{border-radius:100px}.quantity button{border-radius:50%}.secondary
 
 .site-intro {position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;background:#fff5ed;color:#57243d;text-align:center}
 .intro-wordmark {font:400 clamp(1.8rem,8vw,2.8rem)/1.15 Georgia,serif;overflow-wrap:anywhere}
-.flower-loader {display:block;position:relative;flex:none;width:56px;height:56px;color:#96385e}
-.flower-loader i {position:absolute;inset:4px 21px 27px;border-radius:65% 65% 56% 56%;background:currentColor;transform-origin:50% 24px;transform:rotate(var(--petal-angle,0deg))}
-.flower-loader i:nth-child(2) {--petal-angle:60deg;--petal-delay:30ms}
-.flower-loader i:nth-child(3) {--petal-angle:120deg;--petal-delay:60ms}
-.flower-loader i:nth-child(4) {--petal-angle:180deg;--petal-delay:90ms}
-.flower-loader i:nth-child(5) {--petal-angle:240deg;--petal-delay:120ms}
-.flower-loader i:nth-child(6) {--petal-angle:300deg;--petal-delay:150ms}
-.flower-loader::after {content:"";position:absolute;inset:24px;border-radius:50%;background:#783552}
+.flower-loader {display:block;flex:none;width:80px;height:80px}
 .mobile-dock a {transition:background-color 160ms ease,color 160ms ease}
 
 @media(prefers-reduced-motion:no-preference) {
   .site-menu[open] .menu-panel {animation:menu-arrival 180ms cubic-bezier(.2,.75,.25,1) both}
   .site-intro {animation:intro-limit 2s steps(1,end) both}
-  .flower-loader i {animation:petal-bloom 640ms var(--petal-delay,0ms) ease-in-out 3 both}
+  .flower-loader {animation:brand-bloom 620ms cubic-bezier(.2,.7,.3,1) both}
 }
 @keyframes intro-limit {from {visibility:visible} to {visibility:hidden}}
 @keyframes menu-arrival {from {transform:translateY(-6px);opacity:0} to {transform:none;opacity:1}}
-@keyframes petal-bloom {0%,100% {opacity:.48;transform:rotate(var(--petal-angle,0deg)) scale(.8)} 48% {opacity:1;transform:rotate(var(--petal-angle,0deg)) scale(1.16)}}
+@keyframes brand-bloom {from {opacity:.55;transform:rotate(-17deg) scale(.72)} 65% {opacity:1;transform:rotate(2deg) scale(1.06)} to {opacity:1;transform:none}}
 
 @media(max-width:1060px) {
   .header .shop-nav {display:none}
