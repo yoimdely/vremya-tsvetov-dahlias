@@ -23,13 +23,10 @@
   if (photo) {
     const frame = photo.closest('.hero-frame');
     const fallback = frame.querySelector('.hero-photo-fallback');
-    const loader = frame.querySelector('.flower-loader');
     const finish = () => {
       const failed = photo.naturalWidth === 0;
       frame.classList.toggle('photo-unavailable', failed);
-      frame.classList.toggle('photo-ready', !failed);
       fallback.hidden = !failed;
-      loader.hidden = true;
     };
     photo.addEventListener('load', finish);
     photo.addEventListener('error', finish);
