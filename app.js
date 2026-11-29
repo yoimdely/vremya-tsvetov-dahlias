@@ -143,7 +143,7 @@
     for(const r of routes)$(r+'-view').hidden=r!==next;
     document.body.dataset.view=next;
     if(!['home','catalog'].includes(next))$('channel-prompt').hidden=true;
-    document.title=({home:'Георгины для сада',catalog:'Каталог георгинов: сорта, фото и цены',help:'Как заказать георгины',delivery:'Доставка и получение растений',news:'Новости и советы',portions:'Как читать цену и размер порции георгинов',cart:'Корзина',checkout:'Оформление заказа'})[next]+' · Время цветов';
+    document.title=({home:'Совместные закупки садовых растений',catalog:'Каталог георгинов: сорта, фото и цены',help:'Как участвовать в совместной закупке растений',delivery:'Доставка и получение растений',news:'Новости и советы',portions:'Как читать цену и размер порции георгинов',cart:'Корзина',checkout:'Оформление заказа'})[next]+' · Время цветов';
     document.querySelectorAll('.header [data-route],.mobile-dock [data-route]').forEach(link=>link.dataset.route===(next==='checkout'?'cart':next)?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'));
     if(next==='cart')renderCart();if(next==='checkout')renderCheckout();if(next==='catalog')renderCatalog();
     if(changed&&next==='checkout')reportGoal('checkout_open');
