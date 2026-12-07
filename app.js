@@ -13,7 +13,7 @@
   const contact=()=>Object.fromEntries(['name','phone','address','comment'].map(k=>[k,$(k).value]));
   const variant=p=>[p.size?`Размер: ${escape(p.size)}`:'Размер материала уточнит менеджер',p.box?`Ящик: ${p.box} ${p.unit}`:'',p.portion?`Порция: ${p.portion} ${p.unit}`:'Порцию уточнит менеджер',p.relatedRows?.length?`То же фото у строки №${p.relatedRows.join(', №')}. Сверьте название и цену.`:''].filter(Boolean).join('<br>');
   const cost=p=>C.known(p)?`${C.money(p.price)} <span>за 1 ${p.unit}</span>`:'Уточнит менеджер';
-  const image=(p,cls='')=>`<img class="${cls}" src="${p.photo}" alt="${escape(p.name)}" loading="lazy" decoding="async" width="640" height="640">`;
+  const image=(p,cls='',first=false)=>`<img class="${cls}" src="${p.photo}" alt="${escape(p.name)}" ${first?`fetchpriority="high"`:`loading="lazy"`} decoding="async" width="640" height="640">`;
   function announce(text){$('announcement').textContent=text;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('announcement').textContent='',5000);}
   function save(){try{localStorage.setItem('vc-cart-v1',JSON.stringify(cart));}catch{announce('В этом браузере корзина не сохраняется после обновления страницы.');}updateCount();invalidate();}
   function updateCount(){
@@ -28,10 +28,10 @@
   function quantity(p,q,scope){return `<div class="quantity"><button class="secondary" data-action="minus" data-scope="${scope}" data-row="${p.row}" aria-label="Уменьшить количество ${escape(p.name)}" ${q<=C.step(p)?'disabled':''}>−</button><output aria-live="polite" aria-label="Количество ${escape(p.name)}" id="qty-${scope}-${p.row}">${q}</output><button class="secondary" data-action="plus" data-scope="${scope}" data-row="${p.row}" aria-label="Увеличить количество ${escape(p.name)}" ${q+C.step(p)>100000?'disabled':''}>+</button></div>`;}
   function selectionText(p,q){return C.known(p)?`Итого ${C.money(p.price*q)}`:'Цена уточняется';}
   function saveButton(p){return `<button class="secondary save-variety" data-action="save-variety" data-row="${p.row}" aria-pressed="${saved.has(p.row)}" aria-label="В избранном: ${escape(p.name)}, строка ${p.row}">${saved.has(p.row)?'♥ В избранном':'♡ Сохранить сорт'}</button>`;}
-  function productCard(p){
+  function productCard(p,index){
     const q=selected[p.row]||C.step(p);
     return `<article class="product" id="product-${p.row}">
-      <button class="photo-button" data-action="photo" data-row="${p.row}" aria-label="Открыть крупное фото ${escape(p.name)}">${image(p)}<span class="photo-label">Увеличить</span></button>
+      <button class="photo-button" data-action="photo" data-row="${p.row}" aria-label="Открыть крупное фото ${escape(p.name)}">${image(p,'',index===0)}<span class="photo-label">Увеличить</span></button>
       <div class="product-body"><p class="row-label">Строка №${p.row}${p.portion?` · Порция ${p.portion} ${p.unit}`:''}</p>
       <h3><a class="variety-name" href="georgin-${p.row}.html${escape(location.search)}">${escape(p.name)}</a></h3><p class="price">${cost(p)}</p>
       <div class="product-order">${quantity(p,q,'catalog')}<p class="selection-total" id="selection-${p.row}">${selectionText(p,q)}</p></div>
@@ -43,6 +43,7 @@
   const catalogCollator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
   const normalizeSearch=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('ru').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const searchNames=new Map(products.map(p=>[p.row,normalizeSearch(p.name)]));
+  const portionPrice=p=>C.known(p)&&Number.isInteger(p.portion)&&p.portion>0?Math.round(p.price*100)*p.portion:null;
   function renderCatalog(){
     const directory=$('variety-index');
     if(directory&&!directory.children.length)directory.innerHTML=[...products].sort((a,b)=>catalogCollator.compare(a.name,b.name)||a.row-b.row)
@@ -51,8 +52,10 @@
     const markedRow=query.match(/^(?:строк[аиуы]?\s*|ряд\s*)?№\s*(\d+)$/iu)||query.match(/^строк[аиуы]?\s+(\d+)$/iu);
     const words=normalizeSearch(query).split(' ').filter(Boolean);
     const portion=Number($('portion-filter').value),sort=$('price-sort').value;
+    const budget=Number($('portion-budget').value)*100;
     const found=products.filter(p=>{
       if((savedOnly&&!saved.has(p.row))||(portion&&p.portion!==portion))return false;
+      if(budget&&(portionPrice(p)===null||portionPrice(p)>budget))return false;
       if(exactRow||markedRow)return p.row===(exactRow||Number(markedRow[1]));
       if(query&&!words.length)return false;
       return words.every(word=>searchNames.get(p.row).includes(word))||String(p.row).includes(query);
@@ -62,12 +65,13 @@
       if(C.known(a)!==C.known(b))return C.known(a)?-1:1;
       return (C.known(a)?(a.price-b.price)*(sort==='price-up'?1:-1):0)||a.row-b.row;
     });
-    $('clear-filters').hidden=!portion&&!sort&&!savedOnly;
-    const filterCount=Number(Boolean(portion))+Number(Boolean(sort));
+    if(sort==='portion-up')found.sort((a,b)=>(portionPrice(a)??Infinity)-(portionPrice(b)??Infinity)||a.row-b.row);
+    $('clear-filters').hidden=!portion&&!sort&&!budget&&!savedOnly;
+    const filterCount=[portion,sort,budget].filter(Boolean).length;
     $('filter-count').textContent=filterCount;
     $('filter-count').hidden=!filterCount;
     $('saved-only').setAttribute('aria-pressed',String(savedOnly));$('saved-count').textContent=saved.size;
-    $('catalog-grid').innerHTML=found.slice(0,limit).map(productCard).join('');$('results-count').textContent=query||portion||savedOnly?`Найдено: ${found.length} из ${products.length}`:`${products.length} позиций`;
+    $('catalog-grid').innerHTML=found.slice(0,limit).map(productCard).join('');$('results-count').textContent=query||portion||budget||savedOnly?`Найдено: ${found.length} из ${products.length}`:`${products.length} позиций`;
     $('no-results').querySelector('h2').textContent=savedOnly&&!saved.size?'В избранном пока ничего нет':'Ничего не найдено';
     $('no-results').querySelector('p').textContent=savedOnly&&!saved.size?'Нажмите «Сохранить сорт» на понравившейся карточке.':'Измените поиск или сбросьте фильтры.';
     $('no-results').hidden=found.length>0;$('load-more').hidden=limit>=found.length;$('shown-count').textContent=found.length?`Показано ${Math.min(limit,found.length)} из ${found.length}`:'';
@@ -166,12 +170,13 @@
     if(value)url.searchParams.set('saved','1');else url.searchParams.delete('saved');
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
-  function resetFilters(updateUrl=true){ $('portion-filter').value='';$('price-sort').value='';setSavedFilter(false,updateUrl); }
+  const catalogFilters=['portion-filter','price-sort','portion-budget'];
+  function resetFilters(updateUrl=true){ for(const id of catalogFilters)$(id).value='';setSavedFilter(false,updateUrl); }
   $('clear-search').addEventListener('click',resetSearch);
   $('reset-search').addEventListener('click',()=>{resetFilters();resetSearch();});
   $('clear-filters').addEventListener('click',()=>{resetFilters();limit=24;renderCatalog();$('portion-filter').focus();});
   $('saved-only').addEventListener('click',()=>{setSavedFilter(!savedOnly);clearExactRow();$('search').value='';limit=24;renderCatalog();});
-  for(const id of ['portion-filter','price-sort'])$(id).addEventListener('change',()=>{limit=24;renderCatalog();});
+  for(const id of catalogFilters)$(id).addEventListener('change',()=>{limit=24;renderCatalog();});
   $('load-more').addEventListener('click',()=>{const previous=limit;limit+=24;renderCatalog();$('catalog-grid').children[previous]?.querySelector('button')?.focus();});
   $('cart-nav').addEventListener('click',()=>go('cart'));
   function syncCatalogRoute(){
